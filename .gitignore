@@ -1,0 +1,29 @@
+# Java
+target/
+*.class
+*.jar
+*.war
+.mvn/
+*.iml
+
+# IDE
+.idea/
+.eclipse/
+*.project
+*.classpath
+*.settings/
+.vscode/
+
+# Node
+node_modules/
+dist/
+.env
+.env.local
+.env.production
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+*.log

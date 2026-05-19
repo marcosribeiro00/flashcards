@@ -1,0 +1,12 @@
+# Evitar copiar artefatos de build, credenciais ou arquivos
+# de IDE dentro da imagem durante o docker build.
+
+target/
+.mvn/
+*.iml
+.idea/
+.vscode/
+*.log
+.env
+.env.*
+src/test/

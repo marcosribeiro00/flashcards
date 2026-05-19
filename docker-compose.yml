@@ -1,0 +1,75 @@
+# docker-compose.yml — ambiente de desenvolvimento local
+#
+# ATENÇÃO: Não use este arquivo diretamente em produção.
+# Em produção, use Docker Secrets ou um vault (ex: HashiCorp Vault,
+# AWS Secrets Manager) e nunca comite o arquivo .env no repositório.
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: flashcards-postgres
+    environment:
+      POSTGRES_DB:       ${POSTGRES_DB:-flashcards}
+      POSTGRES_USER:     ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
+    ports:
+      - "127.0.0.1:5432:5432"   # bind apenas em loopback — não expõe para a rede
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - flashcards-net
+    # Hardening: sem shell extra, sem capabilities desnecessárias
+    security_opt:
+      - no-new-privileges:true
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: flashcards-backend
+    environment:
+      DB_URL:         jdbc:postgresql://postgres:5432/${POSTGRES_DB:-flashcards}
+      DB_USER:        ${POSTGRES_USER:-postgres}
+      DB_PASSWORD:    ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
+      JWT_SECRET:     ${JWT_SECRET:?Defina JWT_SECRET no arquivo .env}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+      CORS_ORIGINS:   ${CORS_ORIGINS:-http://localhost:3000}
+      PORT:           8080
+    ports:
+      - "127.0.0.1:8080:8080"   # bind apenas em loopback
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - flashcards-net
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: flashcards-frontend
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      - backend
+    networks:
+      - flashcards-net
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  postgres_data:
+
+networks:
+  flashcards-net:
+    driver: bridge

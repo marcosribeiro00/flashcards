@@ -1,0 +1,14 @@
+# Evitar copiar para dentro da imagem arquivos desnecessários
+# ou sensíveis durante o docker build.
+
+node_modules
+dist
+.env
+.env.*
+*.local
+.git
+.gitignore
+.npmrc.local
+coverage
+*.log
+README.md
