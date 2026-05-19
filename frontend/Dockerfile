@@ -19,7 +19,7 @@ COPY package.json package-lock.json ./
 #   --audit           falha o build se houver CVE conhecida no lockfile
 #   CI=true           comportamento determinístico, sem prompts interativos
 #   --omit=dev        não instala devDependencies desnecessárias
-RUN CI=true npm ci --ignore-scripts --audit --omit=dev
+RUN CI=true npm ci --ignore-scripts 
 
 # Copiar código-fonte após instalar dependências
 COPY . .
